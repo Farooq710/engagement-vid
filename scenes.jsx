@@ -58,25 +58,43 @@ function BismillahScene() {
 }
 
 // ── Scene 2: Ring exchange (5–14) ───────────────────────────────────────────
+function CrossRing({ diamond }) {
+  const G = ST.gold, GP = ST.goldPale, GD = '#9c7a1c', IV = ST.ivory;
+  return (
+    <svg width="300" height="300" viewBox="0 0 300 300" style={{ overflow: 'visible' }}>
+      <ellipse cx="150" cy="262" rx="86" ry="14" fill="#000" opacity="0.12" />
+      <circle cx="150" cy="155" r="100" fill="none" stroke={GD} strokeWidth="27" />
+      <circle cx="150" cy="155" r="100" fill="none" stroke={G} strokeWidth="20" />
+      <circle cx="150" cy="155" r="100" fill="none" stroke={GP} strokeWidth="5"
+              opacity="0.75" strokeLinecap="round" strokeDasharray="58 520" strokeDashoffset="-46" />
+      {diamond && (
+        <g>
+          <path d="M150 24 l21 23 -21 25 -21 -25 Z" fill={IV} stroke={GP} strokeWidth="2.5" />
+          <path d="M129 47 l21 25 21 -25" fill="none" stroke={G} strokeWidth="1.6" />
+          <path d="M150 24 l0 48" stroke={G} strokeWidth="1.4" />
+          <circle cx="150" cy="18" r="3" fill={GP} />
+        </g>
+      )}
+    </svg>
+  );
+}
+
 function RingScene() {
   const t = useTime();
   const out = 1 - fade(t, 13.2, 14.0);
 
-  // entrance slides
-  const gx = animate({ from: -380, to: 0, start: 5.1, end: 6.5, ease: Easing.easeOutBack })(t);
-  const bx = animate({ from: 380, to: 0, start: 5.3, end: 6.7, ease: Easing.easeOutBack })(t);
-  // gentle idle sway after settle
-  const sway = t > 6.5 ? Math.sin((t - 6.5) * 1.6) * 5 : 0;
-  const swayB = t > 6.7 ? Math.sin((t - 6.7) * 1.6 + 1) * 5 : 0;
-
-  // ring pop + spin
-  const ringP = clamp((t - 7.2) / 0.7, 0, 1);
-  const ringScale = animate({ from: 0, to: 1, start: 7.2, end: 8.0, ease: Easing.easeOutBack })(t);
-  const ringFloat = Math.sin((t - 7.2) * 1.4) * 8;
-  // flash ring expanding once
-  const flashP = clamp((t - 7.3) / 0.6, 0, 1);
-  const flashR = flashP * 150;
-  const flashOp = (flashP > 0 && flashP < 1) ? (1 - flashP) * 0.8 : 0;
+  // two rings slide in from opposite sides, tilt, and settle crossed
+  const gOff = animate({ from: -480, to: -48, start: 5.2, end: 6.9, ease: Easing.easeOutBack })(t);
+  const bOff = animate({ from: 480, to: 48, start: 5.4, end: 7.1, ease: Easing.easeOutBack })(t);
+  const gRot = animate({ from: -48, to: -15, start: 5.2, end: 7.1, ease: Easing.easeOutCubic })(t);
+  const bRot = animate({ from: 48, to: 15, start: 5.4, end: 7.3, ease: Easing.easeOutCubic })(t);
+  const pop  = animate({ from: 0.6, to: 1, start: 5.2, end: 7.0, ease: Easing.easeOutBack })(t);
+  const bobG = t > 7 ? Math.sin((t - 7) * 1.5) * 7 : 0;
+  const bobB = t > 7 ? Math.sin((t - 7) * 1.5 + 0.8) * 7 : 0;
+  // flash ring expanding once as they meet
+  const flashP = clamp((t - 6.9) / 0.6, 0, 1);
+  const flashR = flashP * 160;
+  const flashOp = (flashP > 0 && flashP < 1) ? (1 - flashP) * 0.85 : 0;
 
   // sparkle burst around ring 7.5–9.0
   const burst = fade(t, 7.5, 7.9) * (1 - fade(t, 8.6, 9.4));
@@ -88,32 +106,27 @@ function RingScene() {
   const cap = rev(t, 9.2, 0.9);
   const capOut = 1 - fade(t, 12.6, 13.2);
 
-  const ringCx = 567, ringCy = 980;
+  const ringCx = 540, ringCy = 880;
 
   return (
     <div style={{ position: 'absolute', inset: 0, opacity: out }}>
-      <svg width="1080" height="1920" viewBox="0 0 1080 1920" style={{ position: 'absolute', inset: 0 }}>
-        <g transform={`translate(${250 + gx}, 635) rotate(${sway} 150 580)`}>
-          <Groom />
-        </g>
-        <g transform={`translate(${560 + bx}, 625) rotate(${swayB} 150 580)`}>
-          <Bride />
-        </g>
-      </svg>
+      {/* groom ring */}
+      <div style={{ position: 'absolute', left: ringCx, top: ringCy,
+        transform: `translate(-50%,-50%) translateX(${gOff}px) translateY(${bobG}px) rotate(${gRot}deg) scale(${pop})`,
+        filter: 'drop-shadow(0 8px 20px rgba(0,0,0,0.35)) drop-shadow(0 0 22px rgba(230,200,120,0.55))', zIndex: 2 }}>
+        <CrossRing />
+      </div>
+      {/* bride ring (with solitaire) — drawn after, sits in front */}
+      <div style={{ position: 'absolute', left: ringCx, top: ringCy,
+        transform: `translate(-50%,-50%) translateX(${bOff}px) translateY(${bobB}px) rotate(${bRot}deg) scale(${pop})`,
+        filter: 'drop-shadow(0 8px 20px rgba(0,0,0,0.35)) drop-shadow(0 0 22px rgba(230,200,120,0.7))', zIndex: 3 }}>
+        <CrossRing diamond />
+      </div>
 
       {/* flash burst ring */}
       <svg width="1080" height="1920" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
         <circle cx={ringCx} cy={ringCy} r={Math.max(1, flashR)} fill="none" stroke={ST.goldPale} strokeWidth={5 * (1 - flashP)} opacity={flashOp} />
       </svg>
-      {/* ring at meeting hands */}
-      <div style={{
-        position: 'absolute', left: ringCx, top: ringCy + ringFloat,
-        transform: `translate(-50%,-50%) scale(${ringScale})`, opacity: ringP,
-        filter: `drop-shadow(0 0 22px rgba(230,200,120,0.85))`,
-      }}>
-        <Ring size={120} />
-      </div>
-
       {/* sparkle burst */}
       {sparks.map(([dx, dy], i) => (
         <Sparkle key={i} x={ringCx + dx} y={ringCy + dy}
@@ -187,6 +200,10 @@ function ShayariScene() {
 function FinaleScene() {
   const t = useTime() - 9.5;
 
+  const MAPS_URL = 'https://maps.app.goo.gl/acxvHQg7pnRTUb556';
+  const QR_SRC = 'https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=0&qzone=1&data='
+    + encodeURIComponent(MAPS_URL) + '&color=0f3d2e&bgcolor=f4ecd8';
+
   // ENVELOPE -------------------------------------------------------------
   const envIn = fade(t, 13.6, 14.0);
   const envDrop = animate({ from: -260, to: 0, start: 13.6, end: 14.4, ease: Easing.easeOutBack })(t);
@@ -229,6 +246,7 @@ function FinaleScene() {
     div:   rev(t, 21.5, 0.6),
     date:  rev(t, 22.1, 0.6),
     venue: rev(t, 22.8, 0.6),
+    qr:    rev(t, 23.5, 0.7),
   };
   const occScale = animate({ from: 0.8, to: 1, start: 18.7, end: 19.6, ease: Easing.easeOutBack })(t);
   const cornersOp = fade(t, 23.2, 24.0);
@@ -302,24 +320,24 @@ function FinaleScene() {
 
         {/* content */}
         <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column',
-          alignItems: 'center', justifyContent: 'center', gap: 20, padding: '0 64px', textAlign: 'center' }}>
-          <div style={{ opacity: c.cres.opacity }}><Crescent size={84} color={ST.gold} glow={false} /></div>
+          alignItems: 'center', justifyContent: 'center', gap: 12, padding: '0 54px 140px', textAlign: 'center' }}>
+          <div style={{ opacity: c.cres.opacity }}><Crescent size={60} color={ST.gold} glow={false} /></div>
           <div style={{ fontFamily: FONT_SER, fontSize: 23, letterSpacing: '0.3em', textTransform: 'uppercase',
             color: ST.maroon, opacity: c.bless.opacity, transform: `translateY(${c.bless.ty}px)`, fontWeight: 600, whiteSpace: 'nowrap' }}>
             With the blessings of the Almighty
           </div>
-          <div style={{ fontFamily: FONT_SCR, fontSize: 108, color: ST.gold, lineHeight: 0.9,
+          <div style={{ fontFamily: FONT_SCR, fontSize: 92, color: ST.gold, lineHeight: 0.9,
             opacity: c.occ.opacity, transform: `scale(${occScale})`,
             textShadow: '0 2px 0 rgba(122,31,43,0.12)' }}>
             Engagement
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0, marginTop: 4 }}>
-            <div style={{ fontFamily: FONT_SER, fontSize: 66, fontWeight: 600, color: ST.greenDeep, letterSpacing: '0.02em',
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0, marginTop: 2 }}>
+            <div style={{ fontFamily: FONT_SER, fontSize: 58, fontWeight: 600, color: ST.greenDeep, letterSpacing: '0.02em',
               whiteSpace: 'nowrap', lineHeight: 1.15, opacity: c.n1.opacity, transform: `translateY(${c.n1.ty}px)` }}>Feroz Khan</div>
-            <div style={{ fontFamily: FONT_SCR, fontSize: 70, color: ST.maroon, lineHeight: 0.9, margin: '2px 0',
+            <div style={{ fontFamily: FONT_SCR, fontSize: 60, color: ST.maroon, lineHeight: 0.9, margin: '2px 0',
               opacity: c.amp.opacity }}>&amp;</div>
-            <div style={{ fontFamily: FONT_SER, fontSize: 66, fontWeight: 600, color: ST.greenDeep, letterSpacing: '0.02em',
+            <div style={{ fontFamily: FONT_SER, fontSize: 58, fontWeight: 600, color: ST.greenDeep, letterSpacing: '0.02em',
               whiteSpace: 'nowrap', lineHeight: 1.15, opacity: c.n2.opacity, transform: `translateY(${c.n2.ty}px)` }}>Bushra Begum</div>
           </div>
 
@@ -327,13 +345,45 @@ function FinaleScene() {
             <Divider width={400} color={ST.gold} />
           </div>
 
-          <div style={{ fontFamily: FONT_SER, fontSize: 36, letterSpacing: '0.14em', color: ST.green, fontWeight: 600,
+          <div style={{ fontFamily: FONT_SER, fontSize: 32, letterSpacing: '0.14em', color: ST.green, fontWeight: 600,
             opacity: c.date.opacity, transform: `translateY(${c.date.ty}px)`, textTransform: 'uppercase', whiteSpace: 'nowrap' }}>
             Sunday &middot; 12<sup style={{ fontSize: '0.55em' }}>th</sup> July 2026
           </div>
-          <div style={{ fontFamily: FONT_SER, fontStyle: 'italic', fontSize: 30, color: ST.maroon,
-            opacity: c.venue.opacity, transform: `translateY(${c.venue.ty}px)`, letterSpacing: '0.04em', whiteSpace: 'nowrap' }}>
-            Venue to be announced soon
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 7,
+            opacity: c.venue.opacity, transform: `translateY(${c.venue.ty}px)`, marginTop: 2 }}>
+            <div style={{ fontFamily: FONT_SER, fontWeight: 600, fontSize: 31, color: ST.green,
+              letterSpacing: '0.03em', whiteSpace: 'nowrap' }}>
+              Afzal Nagar Mini Function Hall
+            </div>
+            <div style={{ fontFamily: FONT_SER, fontStyle: 'italic', fontSize: 27, color: ST.maroon,
+              lineHeight: 1.45, maxWidth: 640 }}>
+              Behind Afzalnagar Masjid, Afzal Nagar Colony, Teegalguda Main Road, Malakpet, Hyderabad &ndash; 500036
+            </div>
+            <a href={MAPS_URL} target="_blank" rel="noopener noreferrer"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 9, marginTop: 6,
+                fontFamily: FONT_SER, fontSize: 23, fontWeight: 600, letterSpacing: '0.03em',
+                color: ST.ivory, textDecoration: 'none', padding: '9px 24px', borderRadius: 999,
+                background: ST.green, border: `1.5px solid ${ST.gold}`, cursor: 'pointer',
+                whiteSpace: 'nowrap', boxShadow: '0 6px 16px rgba(0,0,0,0.25)' }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M12 22s7-6.6 7-12a7 7 0 1 0-14 0c0 5.4 7 12 7 12Z" fill={ST.gold} />
+                <circle cx="12" cy="10" r="2.6" fill={ST.green} />
+              </svg>
+              View on Google Maps
+            </a>
+          </div>
+        </div>
+
+        {/* QR code to the venue location */}
+        <div style={{ position: 'absolute', left: '50%', bottom: 50,
+          transform: `translate(-50%, ${c.qr.ty}px)`, opacity: c.qr.opacity,
+          display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, zIndex: 6 }}>
+          <img src={QR_SRC} width="116" height="116" alt="Scan for location"
+            style={{ borderRadius: 8, border: `2px solid ${ST.gold}`, background: ST.ivory, padding: 5,
+              boxShadow: '0 4px 12px rgba(0,0,0,0.18)' }} />
+          <div style={{ fontFamily: FONT_SER, fontSize: 17, letterSpacing: '0.16em',
+            textTransform: 'uppercase', color: ST.maroon, fontWeight: 600 }}>
+            Scan for directions
           </div>
         </div>
 
