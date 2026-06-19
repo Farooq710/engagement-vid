@@ -136,11 +136,11 @@ function RingScene() {
 
       {/* caption */}
       <div style={{
-        position: 'absolute', left: 0, right: 0, top: 1380, textAlign: 'center',
+        position: 'absolute', left: 0, right: 0, top: 1130, textAlign: 'center',
         opacity: cap.opacity * capOut, transform: `translateY(${cap.ty}px)`,
       }}>
         <div style={{ fontFamily: FONT_SCR, fontSize: 76, color: ST.goldLight, lineHeight: 1 }}>
-          two hearts, one promise
+          Two hearts, One promise
         </div>
       </div>
     </div>
@@ -172,8 +172,9 @@ function ShayariScene() {
       gap: 28, padding: '0 60px', textAlign: 'center', transform: `translateY(${drift}px)` }}>
 
       <div style={{ fontFamily: FONT_SER, fontStyle: 'italic', fontSize: 38, color: ST.ivory,
-        letterSpacing: '0.03em', whiteSpace: 'nowrap', opacity: intro.opacity, transform: `translateY(${intro.ty}px)` }}>
-        Let&rsquo;s bless them on this occasion with&hellip;
+        letterSpacing: '0.03em', lineHeight: 1.35, maxWidth: 760, textWrap: 'balance',
+        opacity: intro.opacity, transform: `translateY(${intro.ty}px)` }}>
+        Let&rsquo;s bless them on this occasion with your presence and prayers
       </div>
 
       <div style={{ opacity: orn.opacity }}><Divider width={300} color={ST.gold} /></div>
