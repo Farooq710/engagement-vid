@@ -1,5 +1,17 @@
 // characters.jsx — flat cartoon groom & bride + ring
 // Exports to window: Groom, Bride, Ring
+//
+// ── QUICK EDIT MAP ───────────────────────────────────────────────────────────
+// All doodle art lives in THIS file only. Each character is drawn in a local
+// 300×600 box (origin top-left), symmetric around the centre line x = 150.
+//   head circle ...... cy ≈ 150 (r ~58–60)      eyes ...... cy ≈ 148
+//   forehead jewel ... cy ≈ 100                  smile ..... cy ≈ 182
+//   turban / dupatta . y ≈ 0–110                 neck ...... y ≈ 206
+//   outfit / body .... y ≈ 235–470               feet/shoes  y ≈ 560
+//   reaching hand .... right edge (groom) / left edge (bride), y ≈ 370–390
+// Colours come from window.THEME (T.gold, T.maroon, T.ivory, T.skinBride, …).
+// To tweak: find the shape, change its coords or `fill`, refresh, push.
+// ─────────────────────────────────────────────────────────────────────────────
 
 const T = window.THEME;
 
@@ -125,10 +137,10 @@ function Bride() {
       <path d="M132 182 Q150 192 168 182" fill="none" stroke={T.maroon} strokeWidth="2.8" strokeLinecap="round" />
       <circle cx="150" cy="196" r="4" fill={T.maroon} opacity="0.5" />{/* lips hint */}
 
-      {/* maatha patti */}
+      {/* matha patti (gold bridal jewellery) */}
       <path d="M120 110 Q150 100 180 110" fill="none" stroke={T.gold} strokeWidth="2.4" />
       <path d="M150 104 l4 9 -4 7 -4 -7 Z" fill={T.gold} />
-      <circle cx="150" cy="100" r="3" fill={T.maroon} />
+      <circle cx="150" cy="100" r="3" fill={T.goldLight} />
 
       {/* earrings */}
       <circle cx="92" cy="170" r="4.5" fill={T.gold} />
