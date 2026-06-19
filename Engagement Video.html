@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Feroz & Bushra — Engagement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Pinyon+Script&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #0a0a0a; overflow: hidden; }
+  #root { position: fixed; inset: 0; }
+  @keyframes bgmPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(230,200,120,0.45); }
+    50%      { box-shadow: 0 0 0 10px rgba(230,200,120,0); }
+  }
+  .bgm-btn {
+    position: fixed; right: 18px; bottom: 70px; z-index: 9999;
+    display: flex; align-items: center; gap: 9px;
+    padding: 10px 16px; border-radius: 999px; cursor: pointer;
+    font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 600;
+    letter-spacing: 0.04em; color: #f3e2ad;
+    background: rgba(8,32,24,0.82); border: 1.5px solid #c9a227;
+    backdrop-filter: blur(6px); transition: background 160ms, opacity 160ms;
+  }
+  .bgm-btn:hover { background: rgba(18,71,52,0.92); }
+  .bgm-btn.armed { padding: 10px; }
+  .bgm-btn.invite { animation: bgmPulse 2s ease-out infinite; }
+  .bgm-btn svg { display: block; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<template id="__bundler_thumbnail">
+  <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <rect width="100" height="100" fill="#0f3d2e"/>
+    <path d="M58 24 a20 20 0 1 0 0 40 a16 16 0 1 1 0 -40 Z" fill="#e6c878"/>
+    <path d="M72 36 l2.4 5 5.4 .8 -3.9 3.8 .9 5.4 -4.8 -2.5 -4.8 2.5 .9 -5.4 -3.9 -3.8 5.4 -.8 Z" fill="#e6c878"/>
+    <circle cx="50" cy="78" r="9" fill="none" stroke="#c9a227" stroke-width="3"/>
+  </svg>
+</template>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="animations.jsx"></script>
+<script type="text/babel" src="ornaments.jsx"></script>
+<script type="text/babel" src="characters.jsx"></script>
+<script type="text/babel" src="scenes.jsx"></script>
+
+<script type="text/babel">
+  const { Stage, Sprite, GeoBackground, Particles, useTimeline,
+          BismillahScene, RingScene, ShayariScene, FinaleScene, TimeLabel } = window;
+
+  function AudioLayer() {
+    const { playing, time } = useTimeline();
+    const aRef = React.useRef(null);
+    const prevT = React.useRef(0);
+    const [armed, setArmed] = React.useState(false);
+    const [muted, setMuted] = React.useState(false);
+
+    // keep the song aligned to the video timeline (sync on scrub / loop only)
+    React.useEffect(() => {
+      const a = aRef.current;
+      if (a && armed) {
+        const drift = Math.abs(a.currentTime - time);
+        if (time < prevT.current - 0.8 || drift > 0.6) {
+          try { a.currentTime = time; } catch (e) {}
+        }
+      }
+      prevT.current = time;
+    }, [time, armed]);
+
+    React.useEffect(() => {
+      const a = aRef.current;
+      if (!a || !armed) return;
+      if (playing) a.play().catch(() => {}); else a.pause();
+    }, [playing, armed]);
+
+    const enable = () => {
+      const a = aRef.current; if (!a) return;
+      a.muted = false; setMuted(false); setArmed(true);
+      try { a.currentTime = time; } catch (e) {}
+      if (playing) a.play().catch(() => {});
+    };
+    const toggleMute = () => {
+      const a = aRef.current; if (!a) return;
+      const m = !muted; setMuted(m); a.muted = m;
+    };
+
+    const speaker = (on) => (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f3e2ad" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M4 9v6h4l5 4V5L8 9H4z" fill="#f3e2ad" stroke="#f3e2ad" />
+        {on
+          ? <path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" />
+          : <path d="M17 9l5 6M22 9l-5 6" />}
+      </svg>
+    );
+    const note = (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="#f3e2ad">
+        <path d="M9 18V5l11-2v13" fill="none" stroke="#f3e2ad" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" />
+      </svg>
+    );
+
+    const btn = (
+      <button
+        className={'bgm-btn ' + (armed ? 'armed' : 'invite')}
+        onClick={armed ? toggleMute : enable}
+        title={armed ? (muted ? 'Unmute music' : 'Mute music') : 'Play music'}
+      >
+        {armed ? speaker(!muted) : <>{note}<span>Play music</span></>}
+      </button>
+    );
+    return (
+      <>
+        <audio ref={aRef} src="music/jashn-e-bahaaraa.mp3" loop preload="auto" />
+        {ReactDOM.createPortal(btn, document.body)}
+      </>
+    );
+  }
+
+  function EngagementVideo() {
+    return (
+      <div id="video-root" data-screen-label="t=0s" style={{ position: 'absolute', inset: 0 }}>
+        <Stage width={1080} height={1920} duration={39.5} background={window.THEME.green} persistKey="engagement-vid">
+          <GeoBackground />
+          <Particles count={30} />
+          <TimeLabel />
+          <AudioLayer />
+          <Sprite start={0} end={5.05}><BismillahScene /></Sprite>
+          <Sprite start={5} end={14.05}><RingScene /></Sprite>
+          <Sprite start={13.6} end={23.3}><ShayariScene /></Sprite>
+          <Sprite start={23} end={39.5}><FinaleScene /></Sprite>
+          {/* soft top/bottom particles veil already in Particles */}
+        </Stage>
+      </div>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(<EngagementVideo />);
+</script>
+</body>
+</html>
